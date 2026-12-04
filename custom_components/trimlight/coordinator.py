@@ -6,6 +6,7 @@ import asyncio
 import logging
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -14,6 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, LIBRARY_INTERVAL, MAX_MISSED_POLLS, POLL_INTERVAL
+from .locate import async_check_mac, async_search
 from .protocol import (
     CATEGORY_CUSTOM,
     CATEGORY_PRESET,
@@ -78,6 +80,25 @@ def used_colors(p: Pattern) -> int:
     return sum(1 for c in p.dot_counts if c)
 
 
+def describe(p: Pattern | None) -> dict[str, Any] | None:
+    """A pattern's settings, in the same terms save_pattern takes."""
+    if p is None:
+        return None
+    out: dict[str, Any] = {
+        "name": p.name,
+        "speed": byte_to_percent(p.speed),
+        "brightness": byte_to_percent(p.brightness),
+    }
+    if p.category == CATEGORY_PRESET:
+        out["preset"] = p.effect
+        return out
+    n = used_colors(p)
+    out["effect"] = EFFECTS[p.effect] if p.effect < len(EFFECTS) else p.effect
+    out["colors"] = [f"#{p.dot_colors[i * 3:i * 3 + 3].hex()}" for i in range(n)]
+    out["counts"] = list(p.dot_counts[:n])
+    return out
+
+
 def edited(p: Pattern, edit: PatternEdit) -> Pattern:
     """p with an edit applied. Colours and counts line up slot by slot; slots
     past the last colour are cleared."""
@@ -135,8 +156,11 @@ class TrimlightCoordinator(DataUpdateCoordinator[TrimlightData]):
             if self.data is not None and self._missed <= MAX_MISSED_POLLS:
                 _LOGGER.debug("Trimlight %s: poll failed (%s), keeping the last reading", self.client.host, err)
                 return self.data
+            # It may have a new address.
+            async_search(self.hass, self.config_entry)
             raise UpdateFailed(str(err)) from err
         self._missed = 0
+        await async_check_mac(self.hass, self.config_entry)
         return data
 
     async def _read(self) -> TrimlightData:
@@ -160,6 +184,13 @@ class TrimlightCoordinator(DataUpdateCoordinator[TrimlightData]):
         else:
             patterns, schedules = old.patterns, old.schedules
         return TrimlightData(info, detail, patterns, schedules)
+
+    async def refresh_library(self) -> bool:
+        """Reads the patterns and schedules again now. False if it couldn't
+        (a missed poll keeps the last reading, so it has to be asked)."""
+        self._library_at = None
+        await self.async_refresh()
+        return self._library_at is not None
 
     def set_mode_locally(self, mode: int) -> None:
         """After a command: show the new mode without waiting for a poll."""

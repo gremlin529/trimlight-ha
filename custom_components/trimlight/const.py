@@ -12,6 +12,11 @@ LIBRARY_INTERVAL = timedelta(minutes=10)
 # before the controller shows as unavailable.
 MAX_MISSED_POLLS = 3
 
+# How often to look for a controller that has stopped answering, in case it
+# has a new address.
+SEARCH_INTERVAL = timedelta(minutes=10)
+
+CONF_MAC = "mac"
 CONF_TYPE = "type"
 TYPE_GROUP = "group"
 CONF_MEMBERS = "members"

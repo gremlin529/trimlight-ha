@@ -22,6 +22,13 @@
           "name": "Name",
           "members": "Controllers"
         }
+      },
+      "reconfigure": {
+        "title": "Change the controller's address",
+        "description": "Home Assistant finds a controller again by itself when its address changes, usually within about 15 minutes. You can also type the new address here.",
+        "data": {
+          "host": "IP address"
+        }
       }
     },
     "error": {
@@ -30,7 +37,9 @@
       "two_members": "Pick at least two controllers."
     },
     "abort": {
-      "already_configured": "That controller is already set up."
+      "already_configured": "That controller is already set up.",
+      "reconfigure_successful": "The address was changed.",
+      "use_configure": "A group has no address. Use Configure to change which controllers are in it."
     }
   },
   "options": {
@@ -168,6 +177,29 @@
     "sync_patterns": {
       "name": "Sync patterns",
       "description": "On a group: copies any pattern one controller has and another doesn't to the others, so they all have the same patterns. Groups also do this on their own."
+    }
+  },
+  "issues": {
+    "pattern_mismatch": {
+      "title": "{pattern} looks different across {group}",
+      "fix_flow": {
+        "step": {
+          "choose": {
+            "title": "Which {pattern} do you want to keep?",
+            "description": "The controllers each have a pattern called {pattern}, but with different settings:\n\n{versions}\n\nThe one you pick is copied over the others, which can't be undone. To leave them different, close this and choose Ignore.",
+            "data": {
+              "keep": "Keep the version from"
+            }
+          }
+        },
+        "error": {
+          "not_saved": "The controllers still don't match. Close the Trimlight app if it's open, then try again."
+        },
+        "abort": {
+          "already_match": "This pattern is now the same on every controller.",
+          "cannot_connect": "Couldn't read every controller in the group. Check they're all on and close the Trimlight app, then try again."
+        }
+      }
     }
   }
 }

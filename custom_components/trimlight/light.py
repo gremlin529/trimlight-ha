@@ -63,9 +63,10 @@ from .const import (
     SERVICE_TURN_OFF_AT,
     SERVICE_TURN_OFF_IN,
 )
-from .coordinator import PatternEdit, TrimlightCoordinator, byte_to_percent, used_colors
+from .coordinator import PatternEdit, TrimlightCoordinator, describe
 from .groups import (
     async_sync_patterns,
+    async_update_mismatch_issues,
     coordinators_for_entity,
     is_group,
     light_unique_id,
@@ -73,7 +74,7 @@ from .groups import (
     member_entity_ids,
     patterns_out_of_sync,
 )
-from .protocol import CATEGORY_PRESET, EFFECTS, MODE_MANUAL, MODE_TIMER, Pattern
+from .protocol import EFFECTS, MODE_MANUAL, MODE_TIMER, Pattern
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -283,25 +284,6 @@ class _TrimlightBase(LightEntity, RestoreEntity):
 
     async def async_sync_patterns(self) -> None:
         """Only groups have members to keep the same."""
-
-
-def describe(p: Pattern | None) -> dict[str, Any] | None:
-    """A pattern's settings, in the same terms save_pattern takes."""
-    if p is None:
-        return None
-    out: dict[str, Any] = {
-        "name": p.name,
-        "speed": byte_to_percent(p.speed),
-        "brightness": byte_to_percent(p.brightness),
-    }
-    if p.category == CATEGORY_PRESET:
-        out["preset"] = p.effect
-        return out
-    n = used_colors(p)
-    out["effect"] = EFFECTS[p.effect] if p.effect < len(EFFECTS) else p.effect
-    out["colors"] = [f"#{p.dot_colors[i * 3:i * 3 + 3].hex()}" for i in range(n)]
-    out["counts"] = list(p.dot_counts[:n])
-    return out
 
 
 # -------------------------------------------------------------- controller
@@ -586,6 +568,7 @@ class TrimlightGroupLight(_TrimlightBase):
 
     @callback
     def _check_sync(self) -> None:
+        async_update_mismatch_issues(self.hass, self._entry)
         if not self._sync_lock.locked() and patterns_out_of_sync(self._coordinators()):
             self.hass.async_create_task(self.async_sync_patterns())
 

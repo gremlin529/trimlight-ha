@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_registry import RegistryEntryHider
 
 from .const import DOMAIN
 from .coordinator import TrimlightCoordinator
-from .groups import is_group, light_unique_id, member_ids
+from .groups import async_delete_mismatch_issues, is_group, light_unique_id, member_ids
 from .protocol import Trimlight
 
 PLATFORMS = [Platform.LIGHT]
@@ -64,3 +64,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: TrimlightConfigEntry) -
             if entity_id:
                 registry.async_update_entity(entity_id, hidden_by=None)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: TrimlightConfigEntry) -> None:
+    if is_group(entry):
+        async_delete_mismatch_issues(hass, entry)

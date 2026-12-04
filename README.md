@@ -33,7 +33,8 @@ Controllers in the same space (front and back of the house, say) can be put in a
 
 **When you create a group, the individual member lights automatically hide from dashboards and blueprints.** Only the group light appears, which keeps your UI clean. If you delete the group, the members reappear automatically.
 
-- **It keeps the controllers' patterns the same.** Any pattern one controller has and another doesn't (matched by name, ignoring case) is copied to the others. This happens when the group starts, within about a minute of a pattern being made in the Trimlight app (each controller is read every minute), and just before the group is turned on. `trimlight.sync_patterns` does it on demand. Where two controllers have a pattern with the same name but different settings, each keeps its own. Deleting a pattern in the app only removes it from that controller, so the group puts it back; use `trimlight.delete_pattern` on the group to delete it from all of them.
+- **It keeps the controllers' patterns the same.** Any pattern one controller has and another doesn't (matched by name, ignoring case) is copied to the others. This happens when the group starts, within about a minute of a pattern being made in the Trimlight app (each controller is read every minute), and just before the group is turned on. `trimlight.sync_patterns` does it on demand. Where two controllers have a pattern with the same name but different settings, each keeps its own until you choose (see below). Deleting a pattern in the app only removes it from that controller, so the group puts it back; use `trimlight.delete_pattern` on the group to delete it from all of them.
+- **It tells you when patterns don't match.** If two controllers have, say, a Christmas pattern with different colours, a notice appears under **Settings → System → Repairs**. Open it to see each version and pick the one to keep; it's copied to the other controllers. To leave them different, choose **Ignore**. A change made to an existing pattern in the Trimlight app can take about 10 minutes to be noticed.
 - Its effects are the patterns every controller in it has. Picking one shows it on all of them.
 - On, off (back to their schedules), brightness and colour go to all of them.
 - It has its own off timers, and the pattern actions work on it too: saving a pattern on a group saves it on every controller, which is also how to give them all the same patterns.
@@ -56,7 +57,7 @@ The integration also keeps each controller's clock right (it's set every minute,
 - **No status feedback**: the controllers never say what they're showing. In manual mode the light shows what Home Assistant last sent; changes made in the Trimlight app won't show up. In schedule mode it works out what the schedules are showing from the schedules themselves.
 - **No true off**: the controllers have no off command, only their schedules. To keep them dark, there must be no schedule covering now.
 - **One controller model tested**: the protocol was reverse-engineered on Select Plus. Other models may work but haven't been tested; report issues if yours differs.
-- **Identified by IP address** (for now): give each controller a fixed address (a DHCP reservation in your router) so it keeps the same one. Future versions will use MAC address for stability.
+- **New IP addresses**: if your router gives a controller a new address, Home Assistant recognises it by its MAC address and finds it again, usually within about 15 minutes. That needs Home Assistant to have reached the controller at least once, and to be on the same network. You can also change the address yourself: **Settings → Devices & services → Trimlight**, then **Reconfigure** in the controller's menu.
 
 ## Installing
 
@@ -74,7 +75,7 @@ The integration also keeps each controller's clock right (it's set every minute,
 
 3. **Add a controller**:
    - Settings → Devices & services → **Add integration** → search **Trimlight**
-   - The integration scans your network for controllers (~10 seconds)
+   - The integration scans your network for controllers (up to about half a minute)
    - Pick a controller from the list, or enter its IP address manually if not found
    - Repeat for each controller
 
@@ -94,7 +95,6 @@ If auto-discovery doesn't find your controller:
 
 - **Home Assistant 2026.11.0** or later
 - **Local network access** to your Trimlight controller (TCP port 8189)
-- **Fixed IP address** (or DHCP reservation) for each controller to keep them stable across restarts
 - Trimlight controller with LAN protocol support (tested on Select Plus)
 
 ## Discovery & Auto-Detection

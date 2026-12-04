@@ -369,10 +369,10 @@ async def _probe(host: str, timeout: float) -> bool:
     return True
 
 
-async def discover(own_ip: str, timeout: float = 1.0, concurrency: int = 32) -> list[str]:
-    """Finds controllers on own_ip's /24 the way the app does: tries port
-    8189 everywhere, then keeps the ones that answer a Sync Detail."""
-    net = ipaddress.ip_network(f"{own_ip}/24", strict=False)
+async def open_hosts(own_ip: str, prefix: int = 24, timeout: float = 1.0, concurrency: int = 32) -> list[str]:
+    """Addresses on own_ip's network with the controllers' port open. At most
+    a /22 (about 1,000 addresses) around own_ip is tried."""
+    net = ipaddress.ip_network(f"{own_ip}/{max(prefix, 22)}", strict=False)
     hosts = [str(h) for h in net.hosts() if str(h) != own_ip]
     sem = asyncio.Semaphore(concurrency)
 
@@ -380,9 +380,14 @@ async def discover(own_ip: str, timeout: float = 1.0, concurrency: int = 32) -> 
         async with sem:
             return h if await _probe(h, timeout) else None
 
-    open_hosts = [h for h in await asyncio.gather(*(one(h) for h in hosts)) if h]
+    return [h for h in await asyncio.gather(*(one(h) for h in hosts)) if h]
+
+
+async def discover(own_ip: str, prefix: int = 24) -> list[str]:
+    """Finds controllers on own_ip's network the way the app does: tries port
+    8189 everywhere, then keeps the ones that answer a Sync Detail."""
     found = []
-    for h in open_hosts:
+    for h in await open_hosts(own_ip, prefix):
         try:
             await Trimlight(h, timeout=2.0).detail()
             found.append(h)
