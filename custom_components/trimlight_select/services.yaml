@@ -1,7 +1,7 @@
 turn_off_in:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light
   fields:
     minutes:
@@ -15,7 +15,7 @@ turn_off_in:
 turn_off_at:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light
   fields:
     time:
@@ -26,12 +26,12 @@ turn_off_at:
 cancel_off_timer:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light
 save_pattern:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light
   fields:
     name:
@@ -83,7 +83,7 @@ save_pattern:
 rename_pattern:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light
   fields:
     pattern:
@@ -97,7 +97,7 @@ rename_pattern:
 delete_pattern:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light
   fields:
     pattern:
@@ -107,14 +107,14 @@ delete_pattern:
 copy_pattern:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light
   fields:
     source:
       required: true
       selector:
         entity:
-          integration: trimlight
+          integration: trimlight_select
           domain: light
     pattern:
       required: true
@@ -123,7 +123,7 @@ copy_pattern:
 preview_pattern:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light
   fields:
     effect:
@@ -170,5 +170,5 @@ preview_pattern:
 sync_patterns:
   target:
     entity:
-      integration: trimlight
+      integration: trimlight_select
       domain: light

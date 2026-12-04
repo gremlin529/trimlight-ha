@@ -4,6 +4,8 @@ A custom Home Assistant integration that controls [Trimlight](https://trimlight.
 
 **What are Trimlight lights?** Permanent LED strip lights mounted under eaves and rooflines, controlled by a local LAN device (the controller). They're often used for seasonal or holiday displays.
 
+**Have an Edge Pro controller?** Use the [Trimlight integration](https://www.home-assistant.io/integrations/trimlight/) built into Home Assistant instead. This one is called **Trimlight Select**, and the two can be installed side by side.
+
 ## What you get
 
 Each controller becomes a device with:
@@ -16,24 +18,24 @@ Each controller becomes a device with:
   - Turning it on with nothing chosen shows whatever the schedule would show, or the first pattern.
   - Choosing a pattern or colour switches the controller to manual, as the app does, until it's turned off.
 - **Pattern editing**, as actions on the light (Developer tools → Actions, or in scripts and automations):
-  - `trimlight.save_pattern`: changes the saved pattern with that name, or creates it if there isn't one. Settings: effect (Static, Chase Forward, Wave Forward...), speed and brightness (0–100), colours (1–7, in order, as names like `red` or codes like `#ff0078`) and dots per colour (e.g. `[2, 1, 1]`). Settings you leave out stay as they are.
-  - `trimlight.rename_pattern`, `trimlight.delete_pattern`.
-  - `trimlight.copy_pattern`: copies a pattern from another Trimlight light, over any pattern of the same name.
-  - `trimlight.preview_pattern`: shows a pattern without saving it, to try settings out first.
+  - `trimlight_select.save_pattern`: changes the saved pattern with that name, or creates it if there isn't one. Settings: effect (Static, Chase Forward, Wave Forward...), speed and brightness (0–100), colours (1–7, in order, as names like `red` or codes like `#ff0078`) and dots per colour (e.g. `[2, 1, 1]`). Settings you leave out stay as they are.
+  - `trimlight_select.rename_pattern`, `trimlight_select.delete_pattern`.
+  - `trimlight_select.copy_pattern`: copies a pattern from another Trimlight light, over any pattern of the same name.
+  - `trimlight_select.preview_pattern`: shows a pattern without saving it, to try settings out first.
   - The light's `pattern` attribute shows the current pattern's settings in the same terms, so it's easy to start from what's there.
   - Built-in colour wheel patterns can only have their name, speed and brightness changed.
 - **Off timers**, as actions on the light:
-  - `trimlight.turn_off_in` (minutes) and `trimlight.turn_off_at` (a time of day; the next time it comes round). Both mean back to the schedule.
-  - `trimlight.cancel_off_timer`.
+  - `trimlight_select.turn_off_in` (minutes) and `trimlight_select.turn_off_at` (a time of day; the next time it comes round). Both mean back to the schedule.
+  - `trimlight_select.cancel_off_timer`.
   - A pending timer shows as the light's `off_at` attribute and survives Home Assistant restarting. If it came due while Home Assistant was down, the light turns off when it's back.
 
 ## Groups
 
-Controllers in the same space (front and back of the house, say) can be put in a **group**, which is one light that controls them all together. Add one with **Add integration → Trimlight → A group of controllers** (offered once there are two controllers), give it a name and pick the controllers; change them later with **Configure**.
+Controllers in the same space (front and back of the house, say) can be put in a **group**, which is one light that controls them all together. Add one with **Add integration → Trimlight Select → A group of controllers** (offered once there are two controllers), give it a name and pick the controllers; change them later with **Configure**.
 
 **When you create a group, the individual member lights automatically hide from dashboards and blueprints.** Only the group light appears, which keeps your UI clean. If you delete the group, the members reappear automatically.
 
-- **It keeps the controllers' patterns the same.** Any pattern one controller has and another doesn't (matched by name, ignoring case) is copied to the others. This happens when the group starts, within about a minute of a pattern being made in the Trimlight app (each controller is read every minute), and just before the group is turned on. `trimlight.sync_patterns` does it on demand. Where two controllers have a pattern with the same name but different settings, each keeps its own until you choose (see below). Deleting a pattern in the app only removes it from that controller, so the group puts it back; use `trimlight.delete_pattern` on the group to delete it from all of them.
+- **It keeps the controllers' patterns the same.** Any pattern one controller has and another doesn't (matched by name, ignoring case) is copied to the others. This happens when the group starts, within about a minute of a pattern being made in the Trimlight app (each controller is read every minute), and just before the group is turned on. `trimlight_select.sync_patterns` does it on demand. Where two controllers have a pattern with the same name but different settings, each keeps its own until you choose (see below). Deleting a pattern in the app only removes it from that controller, so the group puts it back; use `trimlight_select.delete_pattern` on the group to delete it from all of them.
 - **It tells you when patterns don't match.** If two controllers have, say, a Christmas pattern with different colours, a notice appears under **Settings → System → Repairs**. Open it to see each version and pick the one to keep; it's copied to the other controllers. To leave them different, choose **Ignore**. A change made to an existing pattern in the Trimlight app can take about 10 minutes to be noticed.
 - Its effects are the patterns every controller in it has. Picking one shows it on all of them.
 - On, off (back to their schedules), brightness and colour go to all of them.
@@ -66,21 +68,21 @@ The integration also keeps each controller's clock right (it's set every minute,
 1. **Via HACS** (recommended):
    - Open HACS → Integrations
    - Add this repository as a custom repository: `https://github.com/gremlin529/trimlight-ha`
-   - Search for **Trimlight** and click Install
+   - Search for **Trimlight Select** and click Install
    - Restart Home Assistant
 
 2. **Or Manual**:
-   - Copy `custom_components/trimlight` to `config/custom_components/` on your Home Assistant instance
+   - Copy `custom_components/trimlight_select` to `config/custom_components/` on your Home Assistant instance
    - Restart Home Assistant
 
 3. **Add a controller**:
-   - Settings → Devices & services → **Add integration** → search **Trimlight**
+   - Settings → Devices & services → **Add integration** → search **Trimlight Select**
    - The integration scans your network for controllers (up to about half a minute)
    - Pick a controller from the list, or enter its IP address manually if not found
    - Repeat for each controller
 
 4. **Optional—Group controllers together**:
-   - Settings → Devices & services → **Add integration** → **Trimlight** → **A group of controllers**
+   - Settings → Devices & services → **Add integration** → **Trimlight Select** → **A group of controllers**
    - Give it a name and select which controllers to include
    - Groups keep all members' patterns in sync and control them together
 
@@ -122,11 +124,11 @@ This requires both devices to be on the same local network; if discovery doesn't
 - Check the controller is reachable: `ping <controller-ip>`
 - Verify Home Assistant can reach TCP port 8189 on the controller
 - If the Trimlight app is connected, it may be blocking the integration; disconnect the app
-- Restart the integration: Settings → Devices & services → Trimlight → Reload
+- Restart the integration: Settings → Devices & services → Trimlight Select → Reload
 
 ### Patterns not syncing in a group
 - Ensure all controllers in the group have network connectivity
-- Trigger a manual sync: Call `trimlight.sync_patterns` on the group light
+- Trigger a manual sync: Call `trimlight_select.sync_patterns` on the group light
 - Check the group's `pattern` attribute for details
 
 ## Credits

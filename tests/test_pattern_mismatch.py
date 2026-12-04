@@ -12,9 +12,9 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.trimlight.const import DOMAIN
-from custom_components.trimlight.groups import async_update_mismatch_issues, look
-from custom_components.trimlight.protocol import Detail, DeviceInfo, Pattern, TrimlightError
+from custom_components.trimlight_select.const import DOMAIN
+from custom_components.trimlight_select.groups import async_update_mismatch_issues, look
+from custom_components.trimlight_select.protocol import Detail, DeviceInfo, Pattern, TrimlightError
 
 RED, GREEN = b"\xff\x00\x00", b"\x00\xff\x00"
 
@@ -64,7 +64,7 @@ async def house(hass, enable_custom_integrations):
     )
     for e in (*entries.values(), group):
         e.add_to_hass(hass)
-    with patch("custom_components.trimlight.Trimlight", side_effect=lambda h: fakes[h]):
+    with patch("custom_components.trimlight_select.Trimlight", side_effect=lambda h: fakes[h]):
         assert await async_setup_component(hass, "repairs", {})
         assert await async_setup_component(hass, DOMAIN, {})
         await hass.async_block_till_done()

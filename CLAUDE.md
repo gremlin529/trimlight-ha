@@ -1,12 +1,12 @@
 # Trimlight for Home Assistant: project notes
 
-A custom Home Assistant integration (domain `trimlight`) that controls Trimlight permanent LED controllers over the LAN, with no cloud. It was built in the `HomePendant` repository (as `trimlight-ha/`) and moved here, with its history, on 2026-11-25 so it can be published through HACS.
+A custom Home Assistant integration (domain `trimlight_select`; `trimlight` is Home Assistant's own integration, for Edge Pro controllers) that controls Trimlight permanent LED controllers over the LAN, with no cloud. It was built in the `HomePendant` repository (as `trimlight-ha/`) and moved here, with its history, on 2026-11-25 so it can be published through HACS.
 
 Private, machine-specific details (Home Assistant host, SSH, controller addresses, working rules) are in `CLAUDE.local.md`, which is git-ignored. Read it too if it exists.
 
 ## Layout
 
-- `custom_components/trimlight/`
+- `custom_components/trimlight_select/`
   - `protocol.py`: the LAN protocol, with no Home Assistant code. It can be tested on its own and could become a PyPI library.
   - `coordinator.py`: `TrimlightCoordinator`, one per controller. It polls, caches patterns and schedules, and does the pattern edits.
   - `light.py`: `TrimlightLight` (a controller) and `TrimlightGroupLight` (a group), the entity services, and off timers.
@@ -38,9 +38,9 @@ The base protocol is from msjarrett's reverse engineering: https://github.com/ms
 
 - **Groups** are a config entry of type `group` with member config entry IDs (`CONF_MEMBERS`). A group light controls all its members.
   - Its effects are the patterns every member has, matched by name, ignoring case.
-  - **It keeps the members' patterns in sync.** A pattern one member has and another doesn't is copied over. This runs at Home Assistant start (`async_at_started`), every 60 s (`async_track_time_interval`; state-change events don't fire when a poll changes nothing, so a listener isn't enough), and just before the group turns on. `trimlight.sync_patterns` runs it on demand.
+  - **It keeps the members' patterns in sync.** A pattern one member has and another doesn't is copied over. This runs at Home Assistant start (`async_at_started`), every 60 s (`async_track_time_interval`; state-change events don't fire when a poll changes nothing, so a listener isn't enough), and just before the group turns on. `trimlight_select.sync_patterns` runs it on demand.
   - Patterns with the same name but different settings are never changed automatically. Each raises a Home Assistant repair issue (`async_update_mismatch_issues` in `groups.py`), and its fix flow (`repairs.py`) asks whose version to keep.
-  - Deleting a pattern in the app only removes it from that controller, so the group copies it back. `trimlight.delete_pattern` on the group deletes it from all members.
+  - Deleting a pattern in the app only removes it from that controller, so the group copies it back. `trimlight_select.delete_pattern` on the group deletes it from all members.
 - **Off timers** (`turn_off_in`, `turn_off_at`, `cancel_off_timer`) are kept by the light entity, show as its `off_at` attribute, and survive restarts (`RestoreEntity`). A timer that came due while Home Assistant was down runs when it's back.
 - Pattern services take colours as names or hex codes and dots per colour as a list. Fields that are left out keep their current values (`PatternEdit`, `edited()`).
 
@@ -53,7 +53,7 @@ The base protocol is from msjarrett's reverse engineering: https://github.com/ms
 ## Status and next steps (making it publishable)
 
 Done:
-- Moved to its own repository with `custom_components/trimlight/` at the top level, as HACS needs.
+- Moved to its own repository with `custom_components/trimlight_select/` at the top level, as HACS needs.
 - `.gitignore`.
 
 To do, roughly in order:

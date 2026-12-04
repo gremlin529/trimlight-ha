@@ -17,7 +17,7 @@ blueprint:
         entity:
           multiple: true
           filter:
-            - integration: trimlight
+            - integration: trimlight_select
               domain: light
     pattern:
       name: Pattern

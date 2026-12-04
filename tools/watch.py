@@ -14,7 +14,7 @@ import sys
 import time
 
 spec = importlib.util.spec_from_file_location(
-    "protocol", pathlib.Path(__file__).parent.parent / "custom_components/trimlight/protocol.py"
+    "protocol", pathlib.Path(__file__).parent.parent / "custom_components/trimlight_select/protocol.py"
 )
 p = importlib.util.module_from_spec(spec)
 sys.modules["protocol"] = p

@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-DOMAIN = "trimlight"
+DOMAIN = "trimlight_select"
 
 POLL_INTERVAL = timedelta(seconds=60)
 # Patterns and schedules change rarely (only from the app), so they're read

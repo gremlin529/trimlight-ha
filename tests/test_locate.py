@@ -6,10 +6,10 @@ import pytest
 from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigEntryState
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.trimlight.const import DOMAIN
-from custom_components.trimlight.protocol import Detail, DeviceInfo, TrimlightError
+from custom_components.trimlight_select.const import DOMAIN
+from custom_components.trimlight_select.protocol import Detail, DeviceInfo, TrimlightError
 
-PKG = "custom_components.trimlight"
+PKG = "custom_components.trimlight_select"
 A, B = "5c:cf:7f:00:00:0a", "5c:cf:7f:00:00:0b"
 
 

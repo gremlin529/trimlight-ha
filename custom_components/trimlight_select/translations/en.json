@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add Trimlight",
+        "title": "Add Trimlight Select",
         "menu_options": {
           "controller": "A controller",
           "group": "A group of controllers in the same space"
