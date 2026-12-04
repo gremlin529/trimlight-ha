@@ -2,7 +2,5 @@
   "name": "Trimlight",
   "content_in_root": false,
   "render_readme": true,
-  "homeassistant": "2024.1.0",
-  "topics": ["light", "trimlight"],
-  "license": "MIT"
+  "homeassistant": "2024.1.0"
 }
